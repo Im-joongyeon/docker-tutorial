@@ -1,0 +1,32 @@
+services:
+  nginx:
+    image: nginx:lastest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html
+    depends_on: #의존성 설정 -> nginx가 db에 의존성을 가짐 따라서 아래 설정된 서비스가 먼저 올라오면 이후에 실행
+      - db
+    networks:
+      - web-network
+    
+    db:
+      image: postgres:14
+      environment:
+        POSTGRES_USER: postgres   ##계정명
+        POSTGRES_PASSWORD: postgres #비밀번호
+        POSTGRES_DB: mydb
+      ports:
+        - "5432:5432"
+      volumes:
+        - db-data:/var/lib/postgresql/data #데이터 영속성 호스트:컨테이너 경로 매핑
+      networks:
+        - web-network
+networks:
+  web-network:
+    driver: bridge #local, overlay 등
+
+
+#docker hub에서 이미지 받아오기하면 build를 생략 가능.
+
+#오케스트르레이셔 솔루션으로는 도커스웜, 쿠버네티스가 존재하는데 업계 표준은 쿠버네티스.
